@@ -1,0 +1,54 @@
+package com.dream.julian.customer_service.controller;
+
+import com.dream.julian.customer_service.dto.customer.CustomerRequest;
+import com.dream.julian.customer_service.dto.order.OrderRequest;
+import com.dream.julian.customer_service.dto.order.OrderResponse;
+import com.dream.julian.customer_service.entity.Customer;
+import com.dream.julian.customer_service.service.CustomerService;
+import com.dream.julian.customer_service.util.feign.OrderInterface;
+import org.aspectj.weaver.ast.Or;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/customers")
+public class CustomerController {
+
+    @Autowired
+    private CustomerService customerService;
+
+    @Autowired
+    private OrderInterface orderInterface;
+
+    @GetMapping("")
+    public ResponseEntity<List<Customer>> getAllCustomers(){
+        return customerService.getAllCustomers();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Customer> getCustomerById(@PathVariable Long id){
+        return customerService.getCustomerById(id);
+    }
+
+    @GetMapping("verify/{id}")
+    public ResponseEntity<Void> verifyCustomerById(@PathVariable Long id){
+        return customerService.verifyCustomerById(id);
+    }
+
+    @PostMapping("")
+    public ResponseEntity<Customer> createCustomer(@RequestBody CustomerRequest customerRequest){
+        return customerService.createCustomer(customerRequest);
+    }
+
+//    order creation for the user! -- returns the orderId
+    @PostMapping("/create/order")
+    public ResponseEntity<OrderResponse> createOrderForCustomer(@RequestBody OrderRequest orderRequest){
+        OrderResponse orderResponse = new OrderResponse();
+        orderResponse.setOrderId(orderInterface.createOrder(orderRequest).getBody());
+        return new ResponseEntity<>(orderResponse, HttpStatus.OK);
+    }
+}
